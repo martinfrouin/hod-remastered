@@ -1,0 +1,9 @@
+[engine]
+difficulty=1
+
+[display]
+scale_factor=4
+scale_algorithm=xbr
+fullscreen=false
+widescreen=true
+hd_backgrounds=../../work/bg_hd

@@ -1,0 +1,10 @@
+# Game data: never published
+/Heart of Darkness*
+*.bin
+*.cue
+*.zip
+/data/
+/work/
+
+/tools/realesrgan/
+.DS_Store

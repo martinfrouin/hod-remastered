@@ -1,0 +1,4 @@
+[submodule "tools/hode"]
+	path = tools/hode
+	url = https://github.com/martinfrouin/hode.git
+	branch = psx-hd
