@@ -12,7 +12,7 @@ import sys
 import numpy as np
 from PIL import Image, ImageFilter
 
-SCALE = 4
+SCALE = int(sys.argv[5]) if len(sys.argv) > 5 else 4
 FAR = np.float32(1e12)
 
 
