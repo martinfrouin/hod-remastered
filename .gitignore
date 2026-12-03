@@ -8,3 +8,4 @@
 
 /tools/realesrgan/
 .DS_Store
+/tools/venv/

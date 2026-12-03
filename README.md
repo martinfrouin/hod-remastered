@@ -8,8 +8,10 @@ Aucune donnée du jeu n'est fournie : il faut son propre disque PS1.
 
 - `tools/hode` : sous-module, fork de hode (branche `psx-hd`) avec :
   - `--dump-backgrounds=DOSSIER` : extrait tous les décors PS1 et les overlays d'animation en PNG ;
-  - `hd_backgrounds=DOSSIER` (section `[display]` de `hode.ini`) : remplace les décors par leur version HD.
+  - `--dump-sprites=DOSSIER` : extrait toutes les images de sprites (indépendamment de la palette) avec leur carte d'index ;
+  - `hd_backgrounds=DOSSIER` (section `[display]` de `hode.ini`) : remplace décors, overlays et sprites par leur version HD.
 - `tools/psxiso.py` : extrait les fichiers d'une image disque PS1 (`.bin` MODE2/2352).
+- `tools/snap_sprites.py` : convertit les sprites agrandis en cartes HD « palette » (mélange de deux couleurs par pixel), recolorées par hode avec la palette courante (nécessite numpy et Pillow).
 - `hode.ini.example` : configuration de départ.
 
 ## Utilisation (macOS, Apple Silicon)
@@ -27,8 +29,13 @@ python3 tools/psxiso.py "Disc 2.bin" extract data/psx .lvl .mst .dax .dem
 make -C tools/hode CXXFLAGS=-O2
 mkdir -p work/bg_orig && (cd tools/hode && ./hode --datapath=../../data/psx --dump-backgrounds=../../work/bg_orig)
 
-# 3. Agrandir x4 avec Real-ESRGAN (realesrgan-ncnn-vulkan, modèle realesrgan-x4plus)
-realesrgan-ncnn-vulkan -i work/bg_orig -o work/bg_hd -n realesrgan-x4plus -m <dossier models> -f png
+# 3. Agrandir x4 avec Real-ESRGAN (realesrgan-ncnn-vulkan)
+#    décors : modèle UltraSharp (ultrasharp-4x, fourni par Upscayl) ; sprites : realesrgan-x4plus-anime
+realesrgan-ncnn-vulkan -i work/bg_orig -o work/bg_hd -n ultrasharp-4x -m <dossier models> -f png
+mkdir -p work/spr_orig work/spr_idx && (cd tools/hode && ./hode --datapath=../../data/psx --dump-sprites=../../work/spr_orig)
+mv work/spr_orig/*_i.png work/spr_idx/
+realesrgan-ncnn-vulkan -i work/spr_orig -o work/spr_hd_raw -n realesrgan-x4plus-anime -m <dossier models> -f png
+python3 tools/snap_sprites.py work/spr_orig work/spr_idx work/spr_hd_raw work/bg_hd
 
 # 4. Jouer
 cp hode.ini.example tools/hode/hode.ini
